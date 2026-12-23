@@ -18,9 +18,9 @@ checkout at `../orbit-discovery-go` until the declared prerelease is available f
 proxy. Direct `go` commands resolve published module versions and are appropriate once the SDK
 release exists.
 
-`make integration` additionally needs Python 3.11 through 3.14 with Core's `process-plugins` extra,
-`orbit-discovery[process]`, and `pytest` installed. It launches the Go plugin through Python Core
-against a local fake Kubernetes API; it does not contact a Kubernetes cluster.
+`make integration` runs the Go plugin protocol against an in-process Core protocol host and a local
+fake Kubernetes API. It validates authentication, activation, discovery resolution, deactivation,
+and shutdown without Python Core or a Kubernetes cluster.
 
 Optional SDKs and live-service tests are described by the package README. Do not run an opt-in live test against a shared or production service unless its own documentation explicitly supports that use.
 

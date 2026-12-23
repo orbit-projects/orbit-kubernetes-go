@@ -19,15 +19,15 @@ target namespace and test with the exact workload identity.
 
 ## Process plugin wiring
 
-Build the `orbit-kubernetes-plugin` executable and use its absolute path in Core's
-`ProcessPlugin` configuration. Set the plugin name to `orbit-kubernetes-go`, declare capability
+Build the `orbit-kubernetes-plugin` executable and use its absolute path in the compatible process
+host configuration. Set the plugin name to `orbit-kubernetes-go`, declare capability
 `orbit.discovery`, and deliver the documented JSON configuration after the process handshake.
-Register the same Core process object with `ProcessServiceDiscovery` and bind that adapter under
-`DISCOVERY_DEPENDENCY_KEY`. Select either this Go implementation or Python `orbit-kubernetes` in
-application wiring; do not register both for the same dependency key.
+Register the process with the compatible host's discovery bridge and bind the resulting adapter
+under `DISCOVERY_DEPENDENCY_KEY`. Select either this Go implementation or Python `orbit-kubernetes`
+in application wiring; do not register both for the same dependency key.
 
-Core owns process launch, one-use authentication, deadlines, health checks, and process shutdown.
-The host bounds concurrent operations, serializes activation and deactivation, and drains in-flight
+The host owns process launch, one-use authentication, deadlines, health checks, and process shutdown.
+It bounds concurrent operations, serializes activation and deactivation, and drains in-flight
 requests during shutdown. Health indicates process readiness only, not live Kubernetes API
 availability. The local gRPC stream is plaintext loopback for trusted same-user code; it is not a
 sandbox.
@@ -43,8 +43,8 @@ ready instances with a matching TCP port.
 ## Validation before rollout
 
 Run Go unit tests and the local workspace script when using the sibling `orbit-discovery-go` source
-checkout. The Python interoperability suite additionally needs Core's process-plugin extra and
-`orbit-discovery[process]`. In a dedicated non-production cluster, verify service-account RBAC,
+checkout. `make integration` uses fake process-host and Kubernetes API servers. In a dedicated
+non-production cluster, verify service-account RBAC,
 EndpointSlice updates, unready endpoints, port selection, pagination, cache freshness, API outages,
 credential rotation, process restart, deadlines, and shutdown. Fake clients do not certify a live
 cluster or production readiness.
