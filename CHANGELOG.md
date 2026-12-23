@@ -1,0 +1,10 @@
+# Changelog
+
+Notable user-facing changes are recorded here.
+
+## Unreleased
+
+- Add a Go fake-host conformance test for the process lifecycle and a fake Kubernetes API test for
+  EndpointSlice discovery; no Python Core process-host implementation is required.
+- Clarify that the process-plugin protocol needs a compatible host supplied by the application and
+  that this adapter does not provide process supervision.
