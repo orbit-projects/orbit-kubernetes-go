@@ -18,9 +18,10 @@ checkout at `../orbit-discovery-go` until the declared prerelease is available f
 proxy. Direct `go` commands resolve published module versions and are appropriate once the SDK
 release exists.
 
-`make integration` runs the Go plugin protocol against an in-process Core protocol host and a local
-fake Kubernetes API. It validates authentication, activation, discovery resolution, deactivation,
-and shutdown without Python Core or a Kubernetes cluster.
+`make integration` runs the Go plugin protocol against a local fake process host and a fake
+Kubernetes API. It validates authentication, activation, discovery resolution, deactivation, and
+shutdown. The test does not launch or interoperate with a Core process host, and it does not require
+Python Core or a Kubernetes cluster.
 
 Optional SDKs and live-service tests are described by the package README. Do not run an opt-in live test against a shared or production service unless its own documentation explicitly supports that use.
 

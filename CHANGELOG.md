@@ -8,3 +8,4 @@ Notable user-facing changes are recorded here.
   EndpointSlice discovery; no Python Core process-host implementation is required.
 - Clarify that the process-plugin protocol needs a compatible host supplied by the application and
   that this adapter does not provide process supervision.
+- Correct the integration-test guide to identify its local fake process host rather than Core.
