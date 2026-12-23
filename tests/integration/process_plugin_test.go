@@ -40,7 +40,7 @@ import (
 	"google.golang.org/protobuf/types/known/anypb"
 )
 
-func TestProcessPluginRunsAgainstLocalCoreAndKubernetesFakes(t *testing.T) {
+func TestProcessPluginRunsAgainstLocalHostAndKubernetesFakes(t *testing.T) {
 	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet || !strings.HasSuffix(r.URL.Path, "/endpointslices") {
 			http.NotFound(w, r)
@@ -83,7 +83,7 @@ func TestProcessPluginRunsAgainstLocalCoreAndKubernetesFakes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	host := &coreHost{token: secret, configuration: configuration, done: make(chan error, 1)}
+	host := &fakeProcessHost{token: secret, configuration: configuration, done: make(chan error, 1)}
 	wire.RegisterProcessPluginServer(server, host)
 	go func() { _ = server.Serve(listener) }()
 	defer server.Stop()
@@ -111,7 +111,7 @@ func TestProcessPluginRunsAgainstLocalCoreAndKubernetesFakes(t *testing.T) {
 			t.Fatal(err)
 		}
 	case <-ctx.Done():
-		t.Fatal("Core host did not finish the conformance exchange")
+		t.Fatal("fake process host did not finish the conformance exchange")
 	}
 	select {
 	case err := <-runDone:
@@ -119,18 +119,18 @@ func TestProcessPluginRunsAgainstLocalCoreAndKubernetesFakes(t *testing.T) {
 			t.Fatalf("plugin exited with error: %v", err)
 		}
 	case <-ctx.Done():
-		t.Fatal("plugin did not stop after Core shutdown")
+		t.Fatal("plugin did not stop after host shutdown")
 	}
 }
 
-type coreHost struct {
+type fakeProcessHost struct {
 	wire.UnimplementedProcessPluginServer
 	token         string
 	configuration []byte
 	done          chan error
 }
 
-func (h *coreHost) Connect(stream wire.ProcessPlugin_ConnectServer) error {
+func (h *fakeProcessHost) Connect(stream wire.ProcessPlugin_ConnectServer) error {
 	md, ok := grpcmetadata.FromIncomingContext(stream.Context())
 	if !ok || len(md.Get("authorization")) != 1 || md.Get("authorization")[0] != "Bearer "+h.token {
 		h.done <- fmt.Errorf("plugin did not authenticate with the configured token")
@@ -140,7 +140,7 @@ func (h *coreHost) Connect(stream wire.ProcessPlugin_ConnectServer) error {
 	return nil
 }
 
-func (h *coreHost) runProtocol(stream wire.ProcessPlugin_ConnectServer) error {
+func (h *fakeProcessHost) runProtocol(stream wire.ProcessPlugin_ConnectServer) error {
 	frame, err := stream.Recv()
 	if err != nil || frame.GetHello() == nil || frame.GetHello().GetMetadata().GetName() != "orbit-kubernetes-go" {
 		return fmt.Errorf("invalid plugin handshake: %v", err)

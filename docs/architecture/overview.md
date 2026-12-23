@@ -1,7 +1,7 @@
 # Architecture
 
 `orbit-kubernetes-go` is the Go implementation of Orbit's Kubernetes EndpointSlice discovery
-adapter and a Core-supervised process plugin. It uses `client-go` for namespace-scoped reads and
+adapter and an Orbit process-protocol client. It uses `client-go` for namespace-scoped reads and
 the shared `orbit.discovery.v1.ServiceDiscovery/Resolve` capability for language-neutral endpoint
 snapshots. The Python adapter remains a separate implementation; application wiring selects one
 runtime explicitly.
@@ -13,7 +13,7 @@ Compatible Orbit process host
   ├── supervises health, deadlines, and shutdown
   └── ProcessServiceDiscovery bridge → discovery.Resolve
                                       ↓ gRPC stream
-Go plugin host
+Go plugin runtime
   ├── bounded process protocol and lifecycle serialization
   └── Kubernetes EndpointSlice resolver
       ├── namespace-scoped list with continuation
@@ -33,6 +33,10 @@ configuration, RBAC usage, EndpointSlice pagination, endpoint filtering, local c
 server/client resources. The application owns container/network isolation and namespace/RBAC
 policy.
 
+The integration test supplies a local fake process host. The current Orbit Core package provides
+the versioned protocol schema but does not ship a Python process-host runtime; production host
+interoperability is therefore not established by this repository's tests.
+
 The discovery SDK validates the service identifier and endpoint values at the contract boundary.
 The Kubernetes adapter additionally validates configuration and provider responses. Neither layer
 checks whether the returned destination is safe for arbitrary outbound access; callers still apply
@@ -47,7 +51,7 @@ container isolation and restrict filesystem and network access where the threat 
 
 ## Generated protocol files
 
-`internal/wire` contains generated bindings for the Core process-plugin protocol. The source schema
+`internal/wire` contains generated bindings for the Orbit process-plugin protocol. The source schema
 is `proto/orbit/plugin/v1/process_plugin.proto`; regenerate with the pinned `protoc-gen-go` and
 `protoc-gen-go-grpc` tools using `make generate`. Discovery endpoint types come from the separate
 `orbit-discovery-go` module and its mirrored `orbit-discovery` Protobuf schema.
