@@ -76,7 +76,7 @@ type Handler interface {
 	Invoke(context.Context, string, *anypb.Any) (*anypb.Any, string)
 }
 
-// Run authenticates this provider to the Python Core process host and supervises its lifecycle.
+// Run authenticates this provider to a compatible Orbit process host and handles lifecycle calls.
 func Run(ctx context.Context, r io.Reader, implementation Handler) error {
 	boot, err := readBootstrap(r)
 	if err != nil {
@@ -88,18 +88,18 @@ func Run(ctx context.Context, r io.Reader, implementation Handler) error {
 		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(maxMessage), grpc.MaxCallSendMsgSize(maxMessage)),
 	)
 	if err != nil {
-		return errors.New("could not initialize Core connection")
+		return errors.New("could not initialize process host connection")
 	}
 	defer conn.Close()
 	streamCtx := metadataOutgoing(ctx, hex.EncodeToString(token))
 	stream, err := wire.NewProcessPluginClient(conn).Connect(streamCtx)
 	if err != nil {
-		return errors.New("could not connect to Core process host")
+		return errors.New("could not connect to process host")
 	}
 	if err := stream.Send(&wire.PluginFrame{Payload: &wire.PluginFrame_Hello{Hello: &wire.PluginHello{
 		ProtocolMajor: 1, ProtocolMinor: 0, Metadata: wireMetadata(boot.Metadata),
 	}}}); err != nil {
-		return errors.New("could not send Core process handshake")
+		return errors.New("could not send process handshake")
 	}
 
 	workCtx, cancel := context.WithCancel(ctx)
@@ -117,7 +117,7 @@ func Run(ctx context.Context, r io.Reader, implementation Handler) error {
 			if errors.Is(err, io.EOF) {
 				return nil
 			}
-			return errors.New("Core process connection ended")
+			return errors.New("process host connection ended")
 		}
 		if _, isShutdown := frame.GetPayload().(*wire.CoreFrame_Shutdown); isShutdown {
 			cancel()

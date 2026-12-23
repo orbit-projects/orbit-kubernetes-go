@@ -17,7 +17,7 @@ kubeconfig path and context. It does not create Kubernetes resources or require 
 
 Requires Go 1.24 or later and Protocol Buffers compiler. `make tools` installs the pinned Go
 Protobuf generators used by `make generate`. The discovery contract bindings are consumed from
-`orbit-discovery-go`; this adapter generates only its Core process-host protocol. The sibling SDK
+`orbit-discovery-go`; this adapter generates only the Orbit process-plugin protocol. The sibling SDK
 must be checked out at `../orbit-discovery-go` while its declared prerelease is not available from
 the Go module proxy.
 
@@ -31,15 +31,15 @@ These targets create a temporary Go workspace that resolves the declared SDK ver
 checkout. They do not change either module's release manifest. Direct `go` commands use the published
 version and become available when that SDK version has been released.
 
-The Core protocol and fake Kubernetes integration test uses the Go implementation and the sibling
-discovery SDK checkout:
+The process-protocol and fake Kubernetes integration test uses the Go implementation and the
+sibling discovery SDK checkout:
 
 ```sh
 make integration
 ```
 
-Core starts the executable with an absolute command path. Configuration is delivered after the
-authenticated process handshake, not in command-line arguments. Example process configuration:
+The test's fake host starts the executable with an absolute command path. Configuration is delivered
+after the authenticated process handshake, not in command-line arguments. Example configuration:
 
 ```json
 {
@@ -69,11 +69,11 @@ discovery dependency.
 
 ## Boundaries and release status
 
-The local gRPC stream is plaintext loopback for trusted same-user plugin code. Core's one-use token
-prevents accidental connections; it is not a sandbox or protection from another process running as
-the same user. This adapter does not support mutually untrusted plugins.
+The local gRPC stream is plaintext loopback for trusted same-user plugin code. The host's one-use
+token prevents accidental connections; it is not a sandbox or protection from another process
+running as the same user. This adapter does not support mutually untrusted plugins.
 
-The process host runs at most 16 operations concurrently, bounds plugin work, serializes activation
+The Go plugin dispatches at most 16 operations concurrently, bounds plugin work, serializes activation
 and deactivation commands, and drains in-flight work during shutdown. Fake-client tests validate
 selection, caching, configuration, and bounds. A live Kubernetes
 cluster, RBAC policy, version skew, hosted CI, signed binary provenance, and release publication

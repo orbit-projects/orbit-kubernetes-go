@@ -44,7 +44,7 @@ jobs:
       - name: Build plugin
         working-directory: orbit-kubernetes-go
         run: make build
-      - name: Run Core protocol and Kubernetes fake integration
+      - name: Run process protocol and Kubernetes fake integration
         working-directory: orbit-kubernetes-go
         run: make integration
       - name: Verify generated bindings
