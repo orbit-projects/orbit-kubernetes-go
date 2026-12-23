@@ -31,9 +31,7 @@ case "$action" in
             -o "$repo_root/dist/orbit-kubernetes-plugin" ./cmd/orbit-kubernetes-plugin
         ;;
     integration)
-        PYTHONPATH="../orbit-core/src:../orbit-discovery/src${PYTHONPATH:+:$PYTHONPATH}" \
-            GOWORK="$workspace_root/go.work" \
-            python -m pytest -q tests/e2e
+        GOWORK="$workspace_root/go.work" go test -race ./tests/integration
         ;;
     *)
         printf 'usage: %s [test|vet|build|integration]\n' "$0" >&2

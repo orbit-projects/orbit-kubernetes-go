@@ -7,7 +7,7 @@ snapshots. The Python adapter remains a separate implementation; application wir
 runtime explicitly.
 
 ```text
-Orbit Core process host (Python)
+Compatible Orbit process host
   ├── starts executable with absolute path
   ├── authenticates local process session and sends configuration
   ├── supervises health, deadlines, and shutdown
@@ -27,8 +27,8 @@ reports process/plugin health; it does not prove that the Kubernetes API is curr
 
 ## Ownership
 
-Core owns process startup, one-use authentication, configuration delivery, process health,
-invocation deadlines, and parent-process shutdown. The Go process owns Kubernetes client
+The process host owns process startup, one-use authentication, configuration delivery, process
+health, invocation deadlines, and parent-process shutdown. The Go process owns Kubernetes client
 configuration, RBAC usage, EndpointSlice pagination, endpoint filtering, local cache, and its gRPC
 server/client resources. The application owns container/network isolation and namespace/RBAC
 policy.

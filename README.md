@@ -3,10 +3,10 @@
 `orbit-kubernetes-go` is a complete Go implementation of Orbit's Kubernetes service-discovery
 adapter. It performs namespace-scoped Kubernetes EndpointSlice reads with Kubernetes `client-go`,
 implements the same provider-neutral `orbit.discovery.v1.ServiceDiscovery/Resolve` capability as
-Python `orbit-kubernetes`, and connects to Python Core through the versioned local gRPC process
-protocol. The Python implementation remains independently installable; applications select one
-runtime explicitly. The Go discovery contract library supplies shared generated bindings and
-validation helpers, while this repository owns all Kubernetes API access and provider behavior.
+Python `orbit-kubernetes`, and implements Orbit's versioned local gRPC process protocol. The Python
+implementation remains independently installable; applications select one runtime explicitly. The
+Go discovery contract library supplies shared generated bindings and validation helpers, while this
+repository owns all Kubernetes API access and provider behavior.
 
 This package reads namespace-scoped Kubernetes EndpointSlices. It filters endpoints explicitly
 marked unready, selects a named TCP port, follows bounded pagination, limits result size, and caches
@@ -31,13 +31,10 @@ These targets create a temporary Go workspace that resolves the declared SDK ver
 checkout. They do not change either module's release manifest. Direct `go` commands use the published
 version and become available when that SDK version has been released.
 
-The cross-language conformance test additionally requires Python Core's process-plugin extra,
-`orbit-discovery[process]`, and `pytest` in the Python environment. Install those dependencies and
-run through the local workspace helper so the Go subprocess uses the sibling SDK checkout:
+The Core protocol and fake Kubernetes integration test uses the Go implementation and the sibling
+discovery SDK checkout:
 
 ```sh
-python -m pip install -e "../orbit-core[process-plugins]" -e "../orbit-discovery[process]" \
-  pytest pytest-asyncio
 make integration
 ```
 
@@ -64,10 +61,9 @@ clusters with a nonstandard API service name. For local administration, provide 
 least-privilege RBAC for read-only EndpointSlice access in the configured namespace. Protect the
 kubeconfig as a credential. Health is process readiness; it does not make a live API request.
 
-In app wiring, create the Core `ProcessPlugin` with name `orbit-kubernetes-go`, capability
-`orbit.discovery`, the absolute executable path, and the JSON configuration above. Register the
-same process object with `ProcessServiceDiscovery` from `orbit-discovery[process]` and bind that
-adapter under `DISCOVERY_DEPENDENCY_KEY`. If using the Python adapter, install and bind
+The executable implements the versioned Orbit process protocol and can be supervised by a compatible
+host that provides the process-plugin lifecycle contract. In application wiring, bind the discovery
+capability through the host's supported integration. If using the Python adapter, install and bind
 `orbit-kubernetes` instead. The selection is explicit; both implementations are not started for one
 discovery dependency.
 
