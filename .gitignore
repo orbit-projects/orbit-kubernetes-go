@@ -1,2 +1,4 @@
 /dist/
 /coverage.out
+__pycache__/
+*.py[cod]
