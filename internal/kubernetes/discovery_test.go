@@ -96,6 +96,45 @@ func TestResolveCachesByServiceAndReturnsCopies(t *testing.T) {
 	}
 }
 
+func TestResolverCloseHonorsDeadlineAndCanRetryAfterDrain(t *testing.T) {
+	r := testResolver(t, 0)
+	if err := r.enter(); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := r.close(ctx); err != context.Canceled {
+		t.Fatalf("expected canceled close, got %v", err)
+	}
+	r.leave()
+	if err := r.close(context.Background()); err != nil {
+		t.Fatalf("close retry failed after in-flight work drained: %v", err)
+	}
+}
+
+func TestHandlerRetainsResolverWhenDeactivationTimesOut(t *testing.T) {
+	r := testResolver(t, 0)
+	if err := r.enter(); err != nil {
+		t.Fatal(err)
+	}
+	handler := &Handler{resolver: r}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := handler.Deactivate(ctx); err != context.Canceled {
+		t.Fatalf("expected canceled deactivation, got %v", err)
+	}
+	if handler.resolver != r {
+		t.Fatal("handler discarded resolver before cleanup completed")
+	}
+	r.leave()
+	if err := handler.Deactivate(context.Background()); err != nil {
+		t.Fatalf("deactivation retry failed: %v", err)
+	}
+	if handler.resolver != nil {
+		t.Fatal("handler retained resolver after successful cleanup")
+	}
+}
+
 func TestSettingsRejectUnknownFieldsAndClampBounds(t *testing.T) {
 	_, err := parseSettings([]byte(`{"namespace":"apps","port_name":"http","password":"secret"}`))
 	if err == nil {
