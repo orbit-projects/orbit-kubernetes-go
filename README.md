@@ -74,7 +74,8 @@ token prevents accidental connections; it is not a sandbox or protection from an
 running as the same user. This adapter does not support mutually untrusted plugins.
 
 The Go plugin dispatches at most 16 operations concurrently, bounds plugin work, serializes activation
-and deactivation commands, and drains in-flight work during shutdown. Fake-client tests validate
+and deactivation commands, and drains in-flight work during shutdown. If the shutdown deadline
+expires first, the resolver remains owned so a later deactivation can finish cleanup. Fake-client tests validate
 selection, caching, configuration, and bounds. A live Kubernetes
 cluster, RBAC policy, version skew, hosted CI, signed binary provenance, and release publication
 have not been verified. This package is in alpha and is not certified production-ready.

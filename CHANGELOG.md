@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## Unreleased
 
+- Make Kubernetes provider shutdown honor its context deadline and retain ownership for cleanup retries.
+
 - Add a Go fake-host conformance test for the process lifecycle and a fake Kubernetes API test for
   EndpointSlice discovery; no Python Core process-host implementation is required.
 - Clarify that the process-plugin protocol needs a compatible host supplied by the application and

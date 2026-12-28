@@ -137,14 +137,21 @@ func (h *Handler) Activate(_ context.Context, raw []byte) error {
 
 // Deactivate waits for bounded in-flight Kubernetes reads and drops cached endpoints.
 func (h *Handler) Deactivate(ctx context.Context) error {
-	h.mu.Lock()
+	h.mu.RLock()
 	r := h.resolver
-	h.resolver = nil
-	h.mu.Unlock()
+	h.mu.RUnlock()
 	if r == nil {
 		return nil
 	}
-	return r.close(ctx)
+	if err := r.close(ctx); err != nil {
+		return err
+	}
+	h.mu.Lock()
+	if h.resolver == r {
+		h.resolver = nil
+	}
+	h.mu.Unlock()
+	return nil
 }
 
 // Health reports process health without exposing cluster, credential, or transport details.
@@ -229,6 +236,18 @@ func (r *resolver) leave() {
 }
 
 func (r *resolver) close(ctx context.Context) error {
+	wake := make(chan struct{})
+	go func() {
+		select {
+		case <-ctx.Done():
+			r.stateMu.Lock()
+			r.cond.Broadcast()
+			r.stateMu.Unlock()
+		case <-wake:
+		}
+	}()
+	defer close(wake)
+
 	r.stateMu.Lock()
 	r.closed = true
 	for r.active > 0 {
