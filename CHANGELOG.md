@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## Unreleased
 
+- Remove sibling-checkout instructions from public build and operations guides.
 - Make Kubernetes provider shutdown honor its context deadline and retain ownership for cleanup retries.
 
 - Add a Go fake-host conformance test for the process lifecycle and a fake Kubernetes API test for

@@ -17,9 +17,9 @@ kubeconfig path and context. It does not create Kubernetes resources or require 
 
 Requires Go 1.24 or later and Protocol Buffers compiler. `make tools` installs the pinned Go
 Protobuf generators used by `make generate`. The discovery contract bindings are consumed from
-`orbit-discovery-go`; this adapter generates only the Orbit process-plugin protocol. The sibling SDK
-must be checked out at `../orbit-discovery-go` while its declared prerelease is not available from
-the Go module proxy.
+`orbit-discovery-go`; this adapter generates only the Orbit process-plugin protocol. The SDK
+is a declared Go module dependency and must be available from the module source configured for the
+application.
 
 ```sh
 make test
@@ -27,12 +27,10 @@ make vet
 make build
 ```
 
-These targets create a temporary Go workspace that resolves the declared SDK version to the sibling
-checkout. They do not change either module's release manifest. Direct `go` commands use the published
-version and become available when that SDK version has been released.
+The Make targets run the repository's Go test, vet, build, and integration checks. Direct Go
+commands resolve the declared module version from the configured module source.
 
-The process-protocol and fake Kubernetes integration test uses the Go implementation and the
-sibling discovery SDK checkout:
+The integration target exercises the process protocol with a local fake host and Kubernetes API:
 
 ```sh
 make integration

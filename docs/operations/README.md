@@ -42,8 +42,8 @@ ready instances with a matching TCP port.
 
 ## Validation before rollout
 
-Run Go unit tests and the local workspace script when using the sibling `orbit-discovery-go` source
-checkout. `make integration` uses fake process-host and Kubernetes API servers. In a dedicated
+Use `make test`, `make vet`, and `make build` for the Go checks. `make integration` uses fake
+process-host and Kubernetes API servers. In a dedicated
 non-production cluster, verify service-account RBAC,
 EndpointSlice updates, unready endpoints, port selection, pagination, cache freshness, API outages,
 credential rotation, process restart, deadlines, and shutdown. Fake clients do not certify a live
