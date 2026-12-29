@@ -12,11 +12,8 @@ make integration
 gofmt -d $(git ls-files '*.go')
 ```
 
-The Make targets run through `scripts/test-local-workspace.sh`, which resolves the declared
-`orbit-discovery-go` module version to the sibling checkout in a temporary Go workspace. Keep that
-checkout at `../orbit-discovery-go` until the declared prerelease is available from the Go module
-proxy. Direct `go` commands resolve published module versions and are appropriate once the SDK
-release exists.
+The adapter depends on the `orbit-discovery-go` module. Ensure the version declared in `go.mod` is
+available from the Go module source configured for your environment.
 
 `make integration` runs the Go plugin protocol against a local fake process host and a fake
 Kubernetes API. It validates authentication, activation, discovery resolution, deactivation, and
