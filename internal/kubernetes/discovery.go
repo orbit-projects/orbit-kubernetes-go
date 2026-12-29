@@ -106,6 +106,11 @@ func (h *Handler) Activate(_ context.Context, raw []byte) error {
 	if err != nil {
 		return err
 	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.resolver != nil {
+		return errors.New("Kubernetes provider is already active")
+	}
 	clientConfig, err := loadConfig(configuration)
 	if err != nil {
 		return err
@@ -119,6 +124,9 @@ func (h *Handler) Activate(_ context.Context, raw []byte) error {
 		Timeout:   clientConfig.Timeout,
 	})
 	if err != nil {
+		if closer := transportCloser(transport); closer != nil {
+			closer.CloseIdleConnections()
+		}
 		return errors.New("could not initialize Kubernetes API client")
 	}
 	r := &resolver{
@@ -126,11 +134,6 @@ func (h *Handler) Activate(_ context.Context, raw []byte) error {
 		cache: make(map[string]*list.Element), lru: list.New(),
 	}
 	r.cond = sync.NewCond(&r.stateMu)
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	if h.resolver != nil {
-		return errors.New("Kubernetes provider is already active")
-	}
 	h.resolver = r
 	return nil
 }

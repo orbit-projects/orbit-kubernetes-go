@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## Unreleased
 
+- Serialize Kubernetes activation setup and close a newly created transport if client construction fails.
+- Reject duplicate activation before creating another API client, preserving the active resolver.
 - Remove sibling-checkout instructions from public build and operations guides.
 - Make Kubernetes provider shutdown honor its context deadline and retain ownership for cleanup retries.
 

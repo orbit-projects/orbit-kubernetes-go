@@ -135,6 +135,19 @@ func TestHandlerRetainsResolverWhenDeactivationTimesOut(t *testing.T) {
 	}
 }
 
+func TestHandlerRejectsDuplicateActivationWithoutReplacingResolver(t *testing.T) {
+	r := testResolver(t, 0)
+	handler := &Handler{resolver: r}
+	configuration := []byte(`{"namespace":"apps","port_name":"http"}`)
+
+	if err := handler.Activate(context.Background(), configuration); err == nil {
+		t.Fatal("duplicate activation was accepted")
+	}
+	if handler.resolver != r {
+		t.Fatal("duplicate activation replaced the active resolver")
+	}
+}
+
 func TestSettingsRejectUnknownFieldsAndClampBounds(t *testing.T) {
 	_, err := parseSettings([]byte(`{"namespace":"apps","port_name":"http","password":"secret"}`))
 	if err == nil {
